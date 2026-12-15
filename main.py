@@ -1,14 +1,31 @@
-# Tiny LIS: patience sorting with bisect, one answer length per case.
+# Longest strictly increasing subsequence via patience sorting with bisect.
 import os
-from bisect import*
-os.makedirs('/output',exist_ok=1)
-for x in os.listdir('/input'):
- d=list(map(int,open('/input/'+x).read().split()));i=1;o=[]
- for _ in range(d[0]):
-  n=d[i];i+=1;t=[]
-  for v in d[i:i+n]:
-   j=bisect_left(t,v)
-   if j==len(t):t+=[v]
-   else:t[j]=v
-  i+=n;o+=[str(len(t))]
- open('/output/'+x.replace('.in','.out'),'w').write('\n'.join(o))
+from bisect import bisect_left
+
+
+def lis_length(values):
+    tails = []  # smallest possible tail of an increasing subsequence of each length
+    for value in values:
+        pos = bisect_left(tails, value)
+        if pos == len(tails):
+            tails.append(value)
+        else:
+            tails[pos] = value
+    return len(tails)
+
+
+os.makedirs("/output", exist_ok=True)
+for name in sorted(os.listdir("/input")):
+    if not name.endswith(".in"):
+        continue
+    with open(os.path.join("/input", name)) as f:
+        numbers = list(map(int, f.read().split()))
+    answers, index = [], 1
+    for _ in range(numbers[0] if numbers else 0):
+        count = numbers[index]
+        index += 1
+        answers.append(str(lis_length(numbers[index:index + count])))
+        index += count
+    out_name = name[:-3] + ".out"
+    with open(os.path.join("/output", out_name), "w") as f:
+        f.write("\n".join(answers) + ("\n" if answers else ""))
